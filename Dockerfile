@@ -1,4 +1,4 @@
-FROM python:3.11-slim-bookworm
+FROM python:3.11-slim-bookworm AS app
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
@@ -25,3 +25,13 @@ RUN useradd --create-home --uid 10001 appuser \
 USER appuser
 
 ENTRYPOINT ["spark-submit", "--master", "local[*]", "/app/src/ev_analytics.py"]
+
+FROM app AS notebook
+
+USER root
+RUN pip install --no-cache-dir jupyterlab
+
+USER appuser
+WORKDIR /notebooks
+
+ENTRYPOINT ["jupyter", "lab"]

@@ -2,7 +2,8 @@ services:
   ev-analytics:
     build:
       context: .
-    image: ev-analytics:local
+      target: app
+    image: ${EV_ANALYTICS_IMAGE:-ev-analytics:local}
     environment:
       EV_DATA_FILE: /data/ev-data.csv
       EV_OUTPUT_DIR: /output
@@ -18,7 +19,8 @@ services:
   dashboard:
     build:
       context: .
-    image: ev-analytics:local
+      target: app
+    image: ${EV_ANALYTICS_IMAGE:-ev-analytics:local}
     environment:
       EV_DATA_FILE: /data/ev-data.csv
     volumes:
@@ -33,6 +35,33 @@ services:
       - --server.address=0.0.0.0
       - --server.port=8501
       - --server.headless=true
+      - --client.toolbarMode=minimal
     ports:
       - "127.0.0.1:8501:8501"
     restart: unless-stopped
+  notebook:
+    build:
+      context: .
+      target: notebook
+    image: ev-analytics-notebook:local
+    working_dir: /notebooks
+    environment:
+      EV_DATA_FILE: /notebooks/EV data by country 2026.csv
+    volumes:
+      - type: bind
+        source: ./EV_Pyspark_Basic_Project.ipynb
+        target: /notebooks/EV_Pyspark_Basic_Project.ipynb
+      - type: bind
+        source: ./EV data by country 2026.csv
+        target: /notebooks/EV data by country 2026.csv
+        read_only: true
+    entrypoint:
+      - jupyter
+      - lab
+      - --ip=0.0.0.0
+      - --port=8888
+      - --no-browser
+      - --ServerApp.root_dir=/notebooks
+    ports:
+      - "127.0.0.1:8888:8888"
+    restart: "no"

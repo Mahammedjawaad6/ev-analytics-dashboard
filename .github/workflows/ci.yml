@@ -29,3 +29,5 @@ jobs:
       - run: python -m pip install -r requirements-dev.txt
       - run: node --test tests/dashboard_frontend.test.mjs
       - run: python -m pytest -v
+      - run: docker build --target app --tag ev-analytics:ci .
+      - run: docker run --rm --entrypoint python ev-analytics:ci -m pytest -v

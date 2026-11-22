@@ -34,6 +34,9 @@ def test_streamlit_port_is_published_on_loopback_only():
 
     assert port_lines == ["127.0.0.1:8501:8501"]
     assert "- --server.address=0.0.0.0" in [line.strip() for line in dashboard]
+    assert "- --client.toolbarMode=minimal" in [
+        line.strip() for line in dashboard
+    ]
 
 
 def test_dashboard_mounts_runtime_csv_read_only():
@@ -42,6 +45,23 @@ def test_dashboard_mounts_runtime_csv_read_only():
     assert "        source: ./EV data by country 2026.csv" in dashboard
     assert "        target: /data/ev-data.csv" in dashboard
     assert "        read_only: true" in dashboard
+
+
+def test_notebook_runs_in_docker_with_local_only_jupyter_and_read_only_csv():
+    notebook = _service_block("notebook")
+    assert "      target: notebook" in notebook
+    assert "        source: ./EV_Pyspark_Basic_Project.ipynb" in notebook
+    assert "        target: /notebooks/EV_Pyspark_Basic_Project.ipynb" in notebook
+    assert "        target: /notebooks/EV data by country 2026.csv" in notebook
+    assert "        read_only: true" in notebook
+    assert '      - "127.0.0.1:8888:8888"' in notebook
+    assert "      - --ServerApp.root_dir=/notebooks" in notebook
+
+
+def test_app_services_support_a_ci_published_image_override():
+    for service_name in ("ev-analytics", "dashboard"):
+        service = _service_block(service_name)
+        assert "    image: ${EV_ANALYTICS_IMAGE:-ev-analytics:local}" in service
 
 
 def test_private_input_and_outputs_are_excluded_from_git_and_docker_contexts():

@@ -109,6 +109,15 @@ For local Streamlit development instead of Pages:
 docker compose up --build dashboard
 ```
 
+The local Docker dashboard is not the Streamlit Community Cloud deployment
+environment. Its Streamlit **Deploy** control cannot discover Git metadata
+inside the container because the `.git` directory is intentionally excluded
+from the image. The local toolbar is therefore minimized. To deploy the
+published app, open Streamlit Community Cloud and create an app from
+`Mahammedjawaad6/ev-analytics-dashboard`, branch `main`, main file
+`dashboard.py`. The repository must be accessible to the GitHub account
+connected to Streamlit Community Cloud.
+
 The dashboard port is published on `127.0.0.1` only. Open
 [http://localhost:8501](http://localhost:8501) on the Docker host and upload the
 CSV, or update the mounted `EV data by country 2026.csv` file in the project
@@ -121,6 +130,52 @@ local file; there, select the updated CSV again to refresh the analysis.
 The Streamlit process listens on the container interface so Docker can forward
 the loopback-only host port; do not broaden the host binding unless you add an
 appropriate authenticated access layer.
+
+### CI/CD deployment to Docker
+
+GitHub Actions runs the browser tests, Python/Spark tests, builds the application
+Docker image, and tests the image. After that CI workflow succeeds on `main`, a
+separate workflow publishes the application image to GitHub Container Registry
+(GHCR), tagged `main` and with the commit SHA. The source CSV is excluded from
+the image; Compose continues to mount your local CSV read-only.
+
+After the first successful publish, make the GHCR package public in the
+repository owner's GitHub **Packages** settings if you want to pull it without
+authenticating. Then deploy the published image on this Docker host from
+PowerShell:
+
+```powershell
+$env:EV_ANALYTICS_IMAGE = "ghcr.io/mahammedjawaad6/ev-analytics-dashboard:main"
+docker compose pull dashboard ev-analytics
+docker compose up -d --no-build dashboard
+```
+
+For private packages, authenticate Docker to GHCR first with a GitHub token
+that has `read:packages` permission. Compose retains the locally built image as
+the default when `EV_ANALYTICS_IMAGE` is not set. This pipeline publishes an
+image; it does not remotely control your PC. Pull and run the image on the
+machine where you want the Docker app deployed.
+
+### Run the PySpark notebook inside Docker
+
+The optional `notebook` service runs JupyterLab and the notebook kernel in the
+same Docker image family as the PySpark batch job. This uses the project's
+pinned PySpark and Java versions instead of the host notebook's separate
+environment. From the project folder, start it with:
+
+```powershell
+docker compose up --build -d notebook
+docker compose logs notebook
+```
+
+Open the localhost URL and token shown in the Jupyter logs. The notebook file
+is mounted into the container so edits and saved outputs persist on the host;
+the CSV is mounted read-only beside it. Jupyter's published port is restricted
+to `127.0.0.1`. Stop the notebook service when finished:
+
+```powershell
+docker compose stop notebook
+```
 
 ## Security
 
