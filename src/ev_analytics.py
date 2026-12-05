@@ -42,9 +42,13 @@ def load_data(spark: SparkSession, data_file: str) -> DataFrame:
         "value", F.col("value").cast("double")
     )
     invalid_rows = data.filter(F.col("year").isNull() | F.col("value").isNull()).count()
-    if invalid_rows:
+    invalid_stock_rows = data.filter(
+        (F.col("value") < 0) | (F.col("value") > 1_000_000_000_000)
+    ).count()
+    if invalid_rows or invalid_stock_rows:
         raise ValueError(
-            f"Input contains {invalid_rows} rows with an invalid year or value"
+            f"Input contains {invalid_rows + invalid_stock_rows} rows "
+            "with an invalid year or value; negative stock and out-of-range values are rejected"
         )
     return data
 

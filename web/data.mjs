@@ -10,7 +10,13 @@ export const REQUIRED_COLUMNS = [
   "aggregate_group",
 ];
 
+export const MAX_CSV_BYTES = 50 * 1024 * 1024;
+export const MAX_EV_STOCK = 1_000_000_000_000;
+
 export function parseCsv(text) {
+  if (new TextEncoder().encode(text).byteLength > MAX_CSV_BYTES) {
+    throw new Error("The CSV is too large. Maximum size is 50 MB.");
+  }
   const rows = [];
   let row = [];
   let value = "";
@@ -51,6 +57,9 @@ export function parseCsv(text) {
   if (rows.length < 2) throw new Error("The CSV has a header but no data rows.");
 
   const headers = rows[0].map((header) => header.trim().replace(/^\uFEFF/, ""));
+  if (new Set(headers).size !== headers.length) {
+    throw new Error("The CSV contains duplicate column names.");
+  }
   const normalizedHeaders = headers.map((header) =>
     header === "Aggregate group" ? "aggregate_group" : header,
   );
@@ -76,9 +85,13 @@ export function parseCsv(text) {
       !record.year ||
       !Number.isInteger(year) ||
       !record.value ||
-      !Number.isFinite(amount)
+      !Number.isFinite(amount) ||
+      amount < 0 ||
+      amount > MAX_EV_STOCK
     ) {
-      throw new Error(`Row ${rowIndex + 2} has an invalid year or value.`);
+      throw new Error(
+        `Row ${rowIndex + 2} has an invalid year or value; negative stock and out-of-range values are rejected.`,
+      );
     }
     record.year = year;
     record.value = amount;

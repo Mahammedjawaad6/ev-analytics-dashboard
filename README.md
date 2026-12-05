@@ -106,6 +106,7 @@ docker compose run --build --rm ev-analytics
 For local Streamlit development instead of Pages:
 
 ```powershell
+$env:EV_DASHBOARD_PASSWORD = "<choose-a-strong-password>"
 docker compose up --build dashboard
 ```
 
@@ -126,6 +127,13 @@ recalculates the analytics and forecast from its latest contents. The file is
 mounted read-only in the container; edit it on the host. An uploaded file takes
 precedence until it is cleared. GitHub Pages remains static and cannot monitor a
 local file; there, select the updated CSV again to refresh the analysis.
+
+For Kubernetes, create the dashboard password Secret before deploying:
+
+```powershell
+kubectl -n pysparklearning create secret generic ev-dashboard-auth `
+  --from-literal=password="<choose-a-strong-password>"
+```
 
 The Streamlit process listens on the container interface so Docker can forward
 the loopback-only host port; do not broaden the host binding unless you add an

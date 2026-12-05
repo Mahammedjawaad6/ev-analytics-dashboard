@@ -1,0 +1,93 @@
+#! dashboard-deployment.yaml
+# Generated code, do not edit
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+    name: dashboard
+    namespace: pysparklearning
+    labels:
+        com.docker.compose.project: pysparklearning
+        com.docker.compose.service: dashboard
+spec:
+    replicas: 1
+    selector:
+        matchLabels:
+            com.docker.compose.project: pysparklearning
+            com.docker.compose.service: dashboard
+    strategy:
+        type: Recreate
+    template:
+        metadata:
+            labels:
+                com.docker.compose.project: pysparklearning
+                com.docker.compose.service: dashboard
+                com.docker.compose.network.default: "true"
+        spec:
+            restartPolicy: Always
+            securityContext:
+                runAsNonRoot: true
+                runAsUser: 10001
+                runAsGroup: 10001
+                seccompProfile:
+                    type: RuntimeDefault
+            containers:
+                - name: dashboard
+                  image: ev-analytics:local
+                  imagePullPolicy: IfNotPresent
+                  resources:
+                    requests:
+                      cpu: "250m"
+                      memory: "256Mi"
+                    limits:
+                      cpu: "1"
+                      memory: "1Gi"
+                  securityContext:
+                    allowPrivilegeEscalation: false
+                    readOnlyRootFilesystem: false
+                    capabilities:
+                      drop:
+                        - ALL
+                  command:
+                    - streamlit
+                    - run
+                    - dashboard.py
+                    - --server.address=0.0.0.0
+                    - --server.port=8501
+                    - --server.headless=true
+                    - --client.toolbarMode=minimal
+                  env:
+                    - name: EV_DATA_FILE
+                      value: "/data/ev-data.csv"
+                    - name: EV_DASHBOARD_PASSWORD
+                      valueFrom:
+                        secretKeyRef:
+                          name: ev-dashboard-auth
+                          key: password
+                  ports:
+                    - name: dashboard-8501
+                      containerPort: 8501
+                  readinessProbe:
+                    httpGet:
+                      path: /_stcore/health
+                      port: dashboard-8501
+                    initialDelaySeconds: 10
+                    periodSeconds: 15
+                    timeoutSeconds: 5
+                    failureThreshold: 3
+                  livenessProbe:
+                    httpGet:
+                      path: /_stcore/health
+                      port: dashboard-8501
+                    initialDelaySeconds: 30
+                    periodSeconds: 30
+                    timeoutSeconds: 5
+                    failureThreshold: 3
+                  volumeMounts:
+                    - name: data-ev-data-csv
+                      mountPath: /data/ev-data.csv
+                      readOnly: true
+            volumes:
+                - name: data-ev-data-csv
+                  hostPath:
+                    path: C:\Users\maham\OneDrive\Desktop\Pyspark Learning\EV data by country 2026.csv
+                  readOnly: true

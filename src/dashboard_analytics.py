@@ -37,9 +37,11 @@ def load_uploaded_csv(file: BinaryIO) -> pd.DataFrame:
     data["year"] = pd.to_numeric(data["year"], errors="coerce")
     data["value"] = pd.to_numeric(data["value"], errors="coerce")
     invalid_numeric = data["year"].isna() | data["value"].isna()
-    if invalid_numeric.any():
+    invalid_stock = (data["value"] < 0) | (data["value"] > 1_000_000_000_000)
+    if invalid_numeric.any() or invalid_stock.any():
         raise ValueError(
-            f"{int(invalid_numeric.sum())} row(s) have an invalid year or value."
+            f"{int((invalid_numeric | invalid_stock).sum())} row(s) "
+            "have an invalid year or value; negative stock and out-of-range values are rejected."
         )
 
     required_values = (
@@ -243,7 +245,8 @@ def build_country_forecast(
                 "current_year": current_year,
                 "current_stock": current_stock,
                 "forecast_year": forecast_year,
-                "forecast_stock": forecast_stock,
+                "forecast_sto"
+                "ck": forecast_stock,
                 "change_pct": (
                     (forecast_stock - current_stock) / current_stock * 100
                     if current_stock > 0

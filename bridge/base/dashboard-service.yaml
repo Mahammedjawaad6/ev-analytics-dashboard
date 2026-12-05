@@ -1,0 +1,21 @@
+# check if there is at least one published port
+
+#! dashboard-service.yaml
+# Generated code, do not edit
+apiVersion: v1
+kind: Service
+metadata:
+    name: dashboard-published
+    namespace: pysparklearning
+    labels:
+        com.docker.compose.project: pysparklearning
+        com.docker.compose.service: dashboard
+spec:
+    selector:
+        com.docker.compose.project: pysparklearning
+        com.docker.compose.service: dashboard
+    ports:
+        - name: dashboard-8501
+          port: 8501
+          protocol: TCP
+          targetPort: dashboard-8501

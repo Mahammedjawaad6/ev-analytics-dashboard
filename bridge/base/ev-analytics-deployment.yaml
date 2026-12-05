@@ -1,0 +1,62 @@
+#! ev-analytics-deployment.yaml
+# Generated code, do not edit
+apiVersion: batch/v1
+kind: Job
+metadata:
+    name: ev-analytics
+    namespace: pysparklearning
+    labels:
+        com.docker.compose.project: pysparklearning
+        com.docker.compose.service: ev-analytics
+spec:
+    backoffLimit: 1
+    ttlSecondsAfterFinished: 3600
+    template:
+        metadata:
+            labels:
+                com.docker.compose.project: pysparklearning
+                com.docker.compose.service: ev-analytics
+                com.docker.compose.network.default: "true"
+        spec:
+            restartPolicy: Never
+            securityContext:
+                runAsNonRoot: true
+                runAsUser: 10001
+                runAsGroup: 10001
+                seccompProfile:
+                    type: RuntimeDefault
+            containers:
+                - name: ev-analytics
+                  image: ev-analytics:local
+                  imagePullPolicy: IfNotPresent
+                  resources:
+                    requests:
+                      cpu: "500m"
+                      memory: "1Gi"
+                    limits:
+                      cpu: "2"
+                      memory: "4Gi"
+                  securityContext:
+                    allowPrivilegeEscalation: false
+                    readOnlyRootFilesystem: false
+                    capabilities:
+                      drop:
+                        - ALL
+                  env:
+                    - name: EV_DATA_FILE
+                      value: "/data/ev-data.csv"
+                    - name: EV_OUTPUT_DIR
+                      value: "/output"
+                  volumeMounts:
+                    - name: data-ev-data-csv
+                      mountPath: /data/ev-data.csv
+                      readOnly: true
+                    - name: output
+                      mountPath: /output
+            volumes:
+                - name: data-ev-data-csv
+                  hostPath:
+                    path: C:\Users\maham\OneDrive\Desktop\Pyspark Learning\EV data by country 2026.csv
+                  readOnly: true
+                - name: output
+                  emptyDir: {}

@@ -161,6 +161,14 @@ test("validates public HTTPS live CSV URLs", () => {
     /credentials/,
   );
   assert.throws(() => normalizeLiveCsvUrl("not a URL"), /valid public HTTPS CSV URL/);
+  assert.throws(
+    () => normalizeLiveCsvUrl("https://127.0.0.1/ev.csv"),
+    /private network/,
+  );
+  assert.throws(
+    () => normalizeLiveCsvUrl("https://192.168.1.10/ev.csv"),
+    /private network/,
+  );
 });
 
 test("fetches and parses a live CSV without caching", async () => {

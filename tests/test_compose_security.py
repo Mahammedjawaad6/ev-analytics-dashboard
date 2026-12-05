@@ -47,6 +47,11 @@ def test_dashboard_mounts_runtime_csv_read_only():
     assert "        read_only: true" in dashboard
 
 
+def test_dashboard_requires_an_external_password():
+    dashboard = _service_block("dashboard")
+    assert "      EV_DASHBOARD_PASSWORD: ${EV_DASHBOARD_PASSWORD:-}" in dashboard
+
+
 def test_notebook_runs_in_docker_with_local_only_jupyter_and_read_only_csv():
     notebook = _service_block("notebook")
     assert "      target: notebook" in notebook

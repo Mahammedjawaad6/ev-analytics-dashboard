@@ -23,6 +23,7 @@ services:
     image: ${EV_ANALYTICS_IMAGE:-ev-analytics:local}
     environment:
       EV_DATA_FILE: /data/ev-data.csv
+      EV_DASHBOARD_PASSWORD: ${EV_DASHBOARD_PASSWORD:-}
     volumes:
       - type: bind
         source: ./EV data by country 2026.csv
@@ -38,6 +39,11 @@ services:
       - --client.toolbarMode=minimal
     ports:
       - "127.0.0.1:8501:8501"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8501/_stcore/health', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
     restart: unless-stopped
   notebook:
     build:

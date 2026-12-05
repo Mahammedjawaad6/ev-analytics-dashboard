@@ -51,6 +51,16 @@ def test_upload_rejects_missing_columns():
         load_uploaded_csv(BytesIO(b"region_country,year\nA,2023\n"))
 
 
+def test_upload_rejects_negative_or_out_of_range_stock():
+    csv = CSV_HEADER + (
+        "_World,Historical,EV stock,Cars,EV,2023,Vehicles,-1,_World\n"
+        "Alpha,Historical,EV stock,Cars,EV,2023,Vehicles,"
+        "1000000000001,Other\n"
+    )
+    with pytest.raises(ValueError, match="invalid year or value"):
+        load_uploaded_csv(BytesIO(csv.encode("utf-8")))
+
+
 def test_reloading_appended_csv_updates_analytics_and_forecast(tmp_path: Path):
     source = tmp_path / "ev-data.csv"
     rows = []

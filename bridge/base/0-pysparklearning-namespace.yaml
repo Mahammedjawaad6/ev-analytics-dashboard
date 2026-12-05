@@ -1,0 +1,8 @@
+#! 0-pysparklearning-namespace.yaml
+# Generated code, do not edit
+apiVersion: v1
+kind: Namespace
+metadata:
+    name: pysparklearning
+    labels:
+        com.docker.compose.project: pysparklearning

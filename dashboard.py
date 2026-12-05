@@ -1,6 +1,7 @@
 """Streamlit dashboard for uploaded or locally monitored EV country data."""
 
 import os
+import hmac
 from datetime import datetime
 from io import BytesIO
 from pathlib import Path
@@ -23,6 +24,24 @@ st.set_page_config(
     page_icon="⚡",
     layout="wide",
 )
+
+dashboard_password = os.environ.get("EV_DASHBOARD_PASSWORD", "")
+if not dashboard_password:
+    st.error("Dashboard authentication is not configured. Set EV_DASHBOARD_PASSWORD.")
+    st.stop()
+
+if not st.session_state.get("dashboard_authenticated", False):
+    st.title("EV Country Analytics - Sign in")
+    with st.form("dashboard_login"):
+        password = st.text_input("Password", type="password")
+        submitted = st.form_submit_button("Sign in")
+    if submitted:
+        if hmac.compare_digest(password, dashboard_password):
+            st.session_state.dashboard_authenticated = True
+            st.rerun()
+        else:
+            st.error("Invalid password.")
+    st.stop()
 
 st.title("⚡ EV Country Analytics")
 st.caption(

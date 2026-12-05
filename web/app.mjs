@@ -2,6 +2,7 @@ import { buildForecast, getAnalytics, parseCsv } from "./data.mjs";
 import { fetchLiveCsv, normalizeLiveCsvUrl } from "./live-source.mjs";
 
 const CHART_COLOR = "#5274df";
+const MAX_UPLOAD_BYTES = 50 * 1024 * 1024;
 const LIVE_CONFIG_KEY = "ev-dashboard-live-source";
 const REFRESH_INTERVALS = new Set([30, 60, 300]);
 const state = {
@@ -370,6 +371,11 @@ async function handleFile(file) {
   if (!file) return;
   if (!file.name.toLocaleLowerCase().endsWith(".csv")) {
     elements.error.textContent = "Please select a CSV file.";
+    elements.error.hidden = false;
+    return;
+  }
+  if (file.size > MAX_UPLOAD_BYTES) {
+    elements.error.textContent = "The CSV is too large. Maximum size is 50 MB.";
     elements.error.hidden = false;
     return;
   }
