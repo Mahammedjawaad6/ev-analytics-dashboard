@@ -1,4 +1,4 @@
 pyspark==3.5.5
-pytest==8.3.5
+pytest==9.2.0
 pandas==2.2.3
 streamlit==1.42.2
